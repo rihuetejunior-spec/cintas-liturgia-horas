@@ -165,7 +165,7 @@ function temporal(d){
   if(d>B)return{fuera:true,tomo:3,nombre:'Tiempo ordinario',tiempo:'Ordinario'};
   if(d<N){const n=Math.floor(dias(d,A)/7)+1,b={tiempo:'Adviento',semana:n,sal:n,tomo:1};
     if(wd==0)return{...b,cod:`ADV-${n}-DOM`,nombre:`${ROM[n]} Domingo de Adviento`,prec:2,grado:'dom'};
-    if(dd>=17)return{...b,cod:`DIC-${dd}`,nombre:`Feria privilegiada de Adviento · ${dd} de diciembre`,prec:9,grado:'fer'};
+    if(d.getMonth()==11&&dd>=17)return{...b,cod:`DIC-${dd}`,nombre:`Feria privilegiada de Adviento · ${dd} de diciembre`,prec:9,grado:'fer'};
     return{...b,cod:`ADV-${n}-${W}`,nombre:`${DN[wd][0].toUpperCase()+DN[wd].slice(1)} de la ${ROM[n]} semana de Adviento`,prec:13,grado:'fer'};}
   const dom1=N.getDay()==0?N:add(N,7-N.getDay());
   const b={tiempo:'Navidad',sal:d<dom1?4:Math.floor(dias(d,dom1)/7)%4+1,tomo:1};
