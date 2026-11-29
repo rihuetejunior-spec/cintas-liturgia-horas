@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cintas · Liturgia de las Horas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: recogida, sobria, de sacristía; ayuda a rezar, no distrae.
+   IDEA: el breviario abierto con sus cintas de colores colgando.
+   PICTURE: la franja de cintas del día, cada una con su página.
+   COLOUR and TYPE: color litúrgico del tiempo como campo; EB Garamond para títulos, Source Sans para datos.
+   LAYOUT: cabecera del día, cintas, luego las Horas en columna; una sola columna en el móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#16121b);--ink:light-dark(#1d1822,#efe9f4);--mut:light-dark(#6a6271,#a89fb1);--card:light-dark(#fff,#211b28);--line:light-dark(#e6e0ea,#342b3d);--lit:#4b2a6b;--litInk:#fff;--gold:#c9a24a;
+--roja:#b3262e;--amarilla:#e2b52b;--verde:#2f7a45;--azul:#2c5296;--blanca:light-dark(#e4ded0,#f3efe6);--marron:#7a4a2a;--sin:light-dark(#c9c2cf,#4a4152)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--lit);color:var(--litInk);padding:20px max(5vw,16px) 26px}
+.top.blanco{--lit:#f3ead2;--litInk:#3a2c10}
+.wrap{max-width:820px;margin:0 auto}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav button,.nav input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);background:transparent;color:inherit;padding:0 14px;cursor:pointer}
+.nav input{padding:0 10px;color-scheme:inherit}
+.nav button:focus-visible,.nav input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font:600 clamp(30px,5vw,46px)/1.08 "EB Garamond",Georgia,serif;margin:18px 0 6px;text-wrap:balance}
+.fecha{opacity:.85;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);white-space:nowrap}
+.aviso{margin-top:12px;font-size:15px;opacity:.95}
+.band{padding:24px max(5vw,16px)}
+h2{font:600 26px/1.15 "EB Garamond",Georgia,serif;margin:0 0 12px}
+.cintas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cinta{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 12px 16px 26px;overflow:hidden}
+.cinta::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:9px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
+.cinta b{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.cinta .pg{font:600 24px/1.1 "EB Garamond",serif;white-space:nowrap}
+.cinta small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary span:first-child{font:600 21px/1.2 "EB Garamond",serif}
+summary .ahora{font-size:13px;background:var(--gold);color:#2a1d00;border-radius:99px;padding:2px 9px;white-space:nowrap}
+ul{list-style:none;margin:0;padding:0 16px 14px}
+li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
+li i{width:12px;height:22px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);margin-top:2px}
+li .q{color:var(--mut);font-size:14px;display:block}
+li .p{font-weight:600;white-space:nowrap;text-align:right}
+li .p.aprox{font-weight:400;color:var(--mut)}
+.nota{color:var(--mut);font-size:14px;margin:10px 0 0}
+.fuera{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ajustes{font-size:15px;color:var(--mut)}
+#config{position:fixed;inset:0;z-index:10;display:none;background:color-mix(in srgb,#000 45%,transparent);padding:16px;overflow:auto}
+#config.on{display:block}
+.panel{max-width:520px;margin:5vh auto;background:var(--card);color:var(--ink);border-radius:14px;padding:20px 20px 12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.panel h2{margin-bottom:4px}.panel h3{font-size:15px;color:var(--mut);margin:16px 0 4px;font-weight:600}
+.panel label{display:flex;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--line)}
+.panel input{width:22px;height:22px;accent-color:var(--lit)}
+.panel .cerrar{font:inherit;font-size:16px;min-height:44px;width:100%;margin-top:14px;border:0;border-radius:10px;background:var(--lit);color:#fff;cursor:pointer}
+.panel small{color:var(--mut);display:block;font-size:13px;line-height:1.35}
+.ajustes label{display:flex;gap:8px;align-items:center;min-height:44px}
+.ajustes input{width:20px;height:20px}
+@media(prefers-reduced-motion:no-preference){.cinta::before{transition:transform .3s}.cinta:hover::before{transform:translateY(3px)}}
+</style>
+</head>
+<body>
+<header class="top" id="top"><div class="wrap">
+  <div class="nav">
+    <button id="prev" aria-label="Día anterior">‹</button>
+    <button id="hoy">Hoy</button>
+    <button id="next" aria-label="Día siguiente">›</button>
+    <input type="date" id="fecha" aria-label="Elegir fecha">
+    <button id="abrirConfig" aria-label="Configuración">Configuración</button>
+  </div>
+  <h1 id="titulo">…</h1>
+  <div class="fecha" id="fechaTxt"></div>
+  <div class="chips" id="chips"></div>
+  <div class="aviso" id="aviso"></div>
+</div></header>
+<main>
+  <section class="band"><div class="wrap">
+    <h2>Dónde poner las cintas</h2>
+    <div class="cintas" id="cintas"></div>
+    <p class="nota">Páginas de la <i>Liturgia de las Horas</i>, tomo I (Libros Litúrgicos, CEE, reimpresión 2012). Colores según tus seis cintas; los días en que no hace falta el domingo I, la amarilla va al Ordinario. Cuando una cinta tiene dos páginas, la primera es la que pones y la segunda la que buscas sobre la marcha (por ejemplo, el himno en los textos comunes). En la lista de Horas, la página en negro es la exacta; en gris, la del comienzo del día.</p>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2>Hora por hora</h2>
+    <div id="horas"></div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap ajustes">
+    <p>Calendario de España y archidiócesis de Madrid. Prototipo: solo tomo I (Adviento y Navidad). Elaborado por Javier Rihuete.</p>
+  </div></section>
+</main>
+<div id="config" role="dialog" aria-modal="true" aria-labelledby="cfgT"><div class="panel">
+  <h2 id="cfgT">Configuración</h2>
+  <small>Elige las Horas que rezas. Las cintas del día se calculan solo con las que marques.</small>
+  <h3>Horas</h3>
+  <div id="cfgHoras"></div>
+  <h3>Calendario</h3>
+  <label><input type="checkbox" id="indulto"> <span>Inmaculada en domingo de Adviento: celebrarla el domingo<small>Indulto que suele concederse a España</small></span></label>
+  <button class="cerrar" id="cerrarConfig">Hecho</button>
+</div></div>
+<script>
+{
+const DIAS=['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
+const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const ROM=['','I','II','III','IV'];
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const COL={roja:'var(--roja)',amarilla:'var(--amarilla)',verde:'var(--verde)',azul:'var(--azul)',blanca:'var(--blanca)',marron:'var(--marron)',ordinario:'var(--sin)'};
+const ROL={roja:'Roja · Propio del tiempo',amarilla:'Amarilla · Laudes del domingo I',verde:'Verde · Salterio',azul:'Azul · Completas',blanca:'Blanca · Propio de los santos',marron:'Marrón · Oficios comunes',ordinario:'Sin cinta · Ordinario'};
+
+/* ---- Páginas del tomo I (índice general, pp. 1509-1514) ---- */
+const SAL={1:{DOM:591,LUN:608,MAR:620,MIE:633,JUE:645,VIE:658,SAB:671},2:{DOM:680,LUN:700,MAR:713,MIE:726,JUE:741,VIE:755,SAB:767},
+ 3:{DOM:778,LUN:795,MAR:809,MIE:823,JUE:837,VIE:852,SAB:866},4:{DOM:876,LUN:893,MAR:907,MIE:920,JUE:933,VIE:946,SAB:960}};
+const SAL_H={"1-DOM":{"IVI":591,"INV":594,"OL":594,"LAU":598,"HI":602,"VIS":604},"1-LUN":{"INV":608,"OL":608,"LAU":611,"HI":614,"VIS":617},"1-MAR":{"INV":620,"OL":620,"LAU":623,"HI":627,"VIS":630},"1-MIE":{"INV":633,"OL":633,"LAU":636,"HI":639,"VIS":641},"1-JUE":{"INV":645,"OL":645,"LAU":647,"HI":651,"VIS":654},"1-VIE":{"INV":658,"OL":658,"LAU":660,"HI":665,"VIS":667},"1-SAB":{"INV":671,"OL":671,"LAU":674,"HI":677,"VIS":680},"2-DOM":{"IVI":680,"INV":683,"OL":684,"LAU":688,"HI":692,"VIS":694},"2-LUN":{"INV":700,"OL":700,"LAU":703,"HI":706,"VIS":709},"2-MAR":{"INV":713,"OL":713,"LAU":716,"HI":720,"VIS":723},"2-MIE":{"INV":726,"OL":726,"LAU":729,"HI":733,"VIS":736},"2-JUE":{"INV":741,"OL":741,"LAU":744,"HI":748,"VIS":751},"2-VIE":{"INV":755,"OL":755,"LAU":757,"HI":761,"VIS":764},"2-SAB":{"INV":767,"OL":767,"LAU":771,"HI":775,"VIS":778},"3-DOM":{"IVI":778,"INV":781,"OL":781,"LAU":783,"HI":788,"VIS":790},"3-LUN":{"INV":795,"OL":795,"LAU":797,"HI":802,"VIS":805},"3-MAR":{"INV":809,"OL":809,"LAU":813,"HI":816,"VIS":819},"3-MIE":{"INV":823,"OL":823,"LAU":826,"HI":830,"VIS":833},"3-JUE":{"INV":837,"OL":837,"LAU":840,"HI":844,"VIS":847},"3-VIE":{"INV":852,"OL":852,"LAU":855,"HI":859,"VIS":862},"3-SAB":{"INV":866,"OL":866,"LAU":869,"HI":872,"VIS":876},"4-DOM":{"IVI":876,"INV":879,"OL":879,"LAU":883,"HI":887,"VIS":889},"4-LUN":{"INV":893,"OL":893,"LAU":897,"HI":900,"VIS":902},"4-MAR":{"INV":907,"OL":907,"LAU":910,"HI":914,"VIS":916},"4-MIE":{"INV":920,"OL":920,"LAU":922,"HI":926,"VIS":929},"4-JUE":{"INV":933,"OL":933,"LAU":936,"HI":939,"VIS":942},"4-VIE":{"INV":946,"OL":946,"LAU":950,"HI":954,"VIS":956},"4-SAB":{"INV":960,"OL":960,"LAU":963,"HI":967}};
+const PT={'ADV-1-DOM':129,'ADV-1-LUN':138,'ADV-1-MAR':145,'ADV-1-MIE':152,'ADV-1-JUE':158,'ADV-1-VIE':164,'ADV-1-SAB':170,
+ 'ADV-2-DOM':176,'ADV-2-LUN':184,'ADV-2-MAR':191,'ADV-2-MIE':197,'ADV-2-JUE':204,'ADV-2-VIE':211,'ADV-2-SAB':217,
+ 'ADV-3-DOM':223,'ADV-3-LUN':232,'ADV-3-MAR':238,'ADV-3-MIE':245,'ADV-3-JUE':251,'ADV-3-VIE':258,'ADV-4-DOM':265,
+ 'DIC-17':275,'DIC-18':282,'DIC-19':289,'DIC-20':295,'DIC-21':302,'DIC-22':309,'DIC-23':317,'DIC-24':323,
+ NAV:333,SAGFAM:357,D26:369,D27:371,D28:373,D29:375,D30:388,D31:400,E01:410,NDOM2:425,E02:431,E03:438,E04:445,E05:452,
+ EPIF:473,E07:496,E08:503,E09:510,E10:517,E11:524,E12:531,BAUT:537};
+const PT_H={"ADV-1-DOM":{"IVI":129,"INV":130,"OL":130,"LAU":134,"HI":136,"VIS":137},"ADV-1-LUN":{"OL":138,"LAU":141,"HI":142,"VIS":143},"ADV-1-MAR":{"OL":145,"LAU":148,"HI":149,"VIS":150},"ADV-1-MIE":{"OL":152,"LAU":154,"HI":155,"VIS":156},"ADV-1-JUE":{"OL":158,"LAU":160,"HI":161,"VIS":163},"ADV-1-VIE":{"OL":164,"LAU":167,"HI":168,"VIS":169},"ADV-1-SAB":{"OL":170,"LAU":173,"HI":174,"VIS":176},"ADV-2-DOM":{"IVI":176,"INV":177,"OL":177,"LAU":181,"HI":182,"VIS":183},"ADV-2-LUN":{"OL":184,"LAU":187,"HI":189,"VIS":190},"ADV-2-MAR":{"OL":191,"LAU":194,"HI":195,"VIS":196},"ADV-2-MIE":{"OL":197,"LAU":200,"HI":201,"VIS":202},"ADV-2-JUE":{"OL":204,"LAU":207,"HI":208,"VIS":209},"ADV-2-VIE":{"OL":211,"LAU":214,"HI":215,"VIS":216},"ADV-2-SAB":{"OL":217,"LAU":220,"HI":221,"VIS":223},"ADV-3-DOM":{"IVI":223,"INV":224,"OL":224,"LAU":228,"HI":229,"VIS":230},"ADV-3-LUN":{"OL":232,"LAU":235,"HI":236,"VIS":237},"ADV-3-MAR":{"OL":238,"LAU":241,"HI":243,"VIS":244},"ADV-3-MIE":{"OL":245,"LAU":248,"HI":249,"VIS":250},"ADV-3-JUE":{"OL":251,"LAU":254,"HI":255,"VIS":256},"ADV-3-VIE":{"OL":258,"LAU":261,"HI":262,"VIS":263},"ADV-4-DOM":{"IVI":265,"INV":266,"OL":266,"LAU":267,"HI":268,"VIS":269},"DIC-17":{"OL":275,"LAU":278,"HI":279,"VIS":280},"DIC-18":{"OL":282,"LAU":285,"HI":286,"VIS":287},"DIC-19":{"OL":289,"LAU":292,"HI":293,"VIS":294},"DIC-20":{"OL":295,"LAU":298,"HI":299,"VIS":301},"DIC-21":{"OL":302,"LAU":305,"HI":307,"VIS":308},"DIC-22":{"OL":309,"LAU":312,"HI":314,"VIS":315},"DIC-23":{"OL":317,"LAU":320,"HI":321,"VIS":322},"DIC-24":{"OL":323,"LAU":327,"HI":328},"NAV":{"IVI":333,"INV":337,"OL":337,"LAU":345,"HI":347,"VIS":351},"D26":{"VIS":369},"D27":{"VIS":371},"D28":{"VIS":373},"D29":{"OL":376,"LAU":382,"HI":384,"VIS":385},"D30":{"OL":388,"LAU":394,"HI":396,"VIS":398},"D31":{"OL":400,"LAU":406,"HI":408,"VIS":410},"SAGFAM":{"IVI":357,"INV":359,"OL":359,"LAU":363,"HI":365,"VIS":366},"E01":{"IVI":410,"INV":412,"OL":412,"LAU":418,"HI":420,"VIS":422},"NDOM2":{"IVI":425,"INV":426,"OL":426,"LAU":427,"HI":428,"VIS":429},"E02":{"OL":431,"LAU":434,"HI":435,"VIS":436},"E03":{"OL":438,"LAU":441,"HI":442,"VIS":443},"E04":{"OL":445,"LAU":448,"HI":449,"VIS":450},"E05":{"OL":452,"LAU":455,"HI":456,"VIS":457},"EPIF":{"IVI":473,"INV":478,"OL":478,"LAU":485,"HI":488,"VIS":492},"E07":{"OL":496,"LAU":499,"HI":500,"VIS":502},"E08":{"OL":503,"LAU":506,"HI":508,"VIS":509},"E09":{"OL":510,"LAU":513,"HI":514,"VIS":516},"E10":{"OL":517,"LAU":520,"HI":521,"VIS":522},"E11":{"OL":524,"LAU":527,"HI":528,"VIS":529},"E12":{"OL":531,"LAU":534,"HI":535,"VIS":537},"BAUT":{"IVI":537,"INV":539,"OL":540,"LAU":546,"HI":548,"VIS":550}};
+const SANTO_H={"1208":{"IVI":1010,"OL":1013,"LAU":1017,"HI":1019,"VIS":1021},"1226":{"INV":1037,"OL":1037,"LAU":1041,"HI":1042},"1227":{"INV":1044,"OL":1044,"LAU":1050,"HI":1052},"1228":{"INV":1054,"OL":1054,"LAU":1057,"HI":1060}};
+const COMUN_H={"DEDIC":{"IVI":1079,"OL":1083,"LAU":1093,"HI":1095,"VIS":1097},"BVM":{"IVI":1102,"OL":1107,"LAU":1116,"HI":1120,"VIS":1121},"APOST":{"IVI":1125,"OL":1130,"LAU":1136,"HI":1138,"VIS":1139},"MARTS":{"IVI":1144,"OL":1149,"LAU":1156,"HI":1159,"VIS":1160},"MART1":{"IVI":1165,"OL":1170,"LAU":1177,"HI":1180,"VIS":1181},"PAST":{"IVI":1186,"OL":1191,"LAU":1205,"HI":1209,"VIS":1210},"DOCT":{"IVI":1216,"OL":1217,"LAU":1222,"VIS":1224,"HI":1223},"VIRG":{"IVI":1226,"OL":1231,"LAU":1239,"HI":1242,"VIS":1243},"SANTOS":{"IVI":1249,"OL":1254,"LAU":1264,"HI":1268,"VIS":1269},"SANTAS":{"IVI":1275,"OL":1280,"LAU":1286,"HI":1289,"VIS":1290}};
+const ORD={INV:555,OL:560,TEDEUM:562,LAU:566,HI:571,VIS:578,COMP:583};
+const COMP={DOM1:970,DOM2:972,LUN:974,MAR:976,MIE:978,JUE:980,VIE:981};
+const SCO={TER:984,SEX:986,NON:988};
+const COMUN={BVM:1102,SANTOS:1249,PAST:1186};const COMKEY={1102:'BVM',1249:'SANTOS',1186:'PAST'};
+/* santoral del tomo I: mes, día, grado, nombre, página (null = no figura en esta reimpresión), ámbito */
+const SANTOS=[[11,30,'F','San Andrés, apóstol',993],[12,3,'M','San Francisco Javier, presbítero',1000],[12,4,'m','San Juan Damasceno, presbítero y doctor',1002],
+ [12,6,'m','San Nicolás, obispo',1004],[12,7,'M','San Ambrosio, obispo y doctor',1006],[12,8,'S','Inmaculada Concepción de la Virgen María',1010],
+ [12,9,'m','San Juan Diego Cuauhtlatoatzin',null,'Común de santos varones',COMUN.SANTOS],[12,10,'m','Bienaventurada Virgen María de Loreto',null,'Común de santa María Virgen',COMUN.BVM],
+ [12,10,'m','Santa Eulalia de Mérida, virgen y mártir',1022],[12,11,'m','San Dámaso I, papa',1024],[12,12,'m','Nuestra Señora de Guadalupe',null,'Común de santa María Virgen',COMUN.BVM],
+ [12,13,'M','Santa Lucía, virgen y mártir',1027],[12,14,'M','San Juan de la Cruz, presbítero y doctor',1029],[12,21,'m','San Pedro Canisio, presbítero y doctor',1032],
+ [12,23,'m','San Juan de Kety, presbítero',1034],[12,26,'F','San Esteban, protomártir',1036],[12,27,'F','San Juan, apóstol y evangelista',1044],
+ [12,28,'F','Los Santos Inocentes, mártires',1054],[12,29,'m','Santo Tomás Becket, obispo y mártir',1061],[12,31,'m','San Silvestre I, papa',1064],
+ [1,2,'M','Santos Basilio Magno y Gregorio Nacianceno, obispos y doctores',1067],[1,3,'m','El Santísimo Nombre de Jesús',1070],
+ [1,7,'m','San Raimundo de Peñafort, presbítero',1072],[1,9,'m','San Eulogio de Córdoba, presbítero y mártir',1074]];
+const PREC={S:3,F:7,M:10,m:12};
+
+let indulto=true;try{indulto=localStorage.getItem('lh-indulto')!=='0'}catch(e){}
+const OPC=[['INV','Invitatorio'],['OL','Oficio de lectura'],['LL','Laudes + lecturas del Oficio','Laudes completas y, de la cinta roja (o blanca en fiestas), las lecturas del Oficio'],['LAU','Laudes'],['HI','Hora intermedia'],['VIS','Vísperas'],['COMP','Completas']];
+let cfg={INV:true,OL:true,LL:false,LAU:true,HI:true,VIS:true,COMP:true};
+try{cfg={...cfg,...JSON.parse(localStorage.getItem('lh-horas')||'{}')}}catch(e){}
+
+const D0=(y,m,d)=>new Date(y,m,d,12);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const same=(a,b)=>a.getFullYear()==b.getFullYear()&&a.getMonth()==b.getMonth()&&a.getDate()==b.getDate();
+const dias=(a,b)=>Math.round((a-b)/864e5);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function adv1(y){const n=D0(y,11,25),w=n.getDay();return add(n,-(w==0?7:w)-21)}
+function baut(y){const e=D0(y,0,6),w=e.getDay();return w==0?D0(y,0,13):add(e,7-w)}
+function sagfam(y){for(let i=26;i<=31;i++)if(D0(y,11,i).getDay()==0)return D0(y,11,i);return D0(y,11,30)}
+
+function temporal(d){
+  const Y=d.getMonth()==0?d.getFullYear()-1:d.getFullYear(),A=adv1(Y),N=D0(Y,11,25),B=baut(Y+1),E=D0(Y+1,0,6);
+  const wd=d.getDay(),W=DIAS[wd],dd=d.getDate();
+  if(d<A)return{fuera:true,tomo:4,nombre:'Tiempo ordinario',tiempo:'Ordinario'};
+  if(d>B)return{fuera:true,tomo:3,nombre:'Tiempo ordinario',tiempo:'Ordinario'};
+  if(d<N){const n=Math.floor(dias(d,A)/7)+1,b={tiempo:'Adviento',semana:n,sal:n,tomo:1};
+    if(wd==0)return{...b,cod:`ADV-${n}-DOM`,nombre:`${ROM[n]} Domingo de Adviento`,prec:2,grado:'dom'};
+    if(dd>=17)return{...b,cod:`DIC-${dd}`,nombre:`Feria privilegiada de Adviento · ${dd} de diciembre`,prec:9,grado:'fer'};
+    return{...b,cod:`ADV-${n}-${W}`,nombre:`${DN[wd][0].toUpperCase()+DN[wd].slice(1)} de la ${ROM[n]} semana de Adviento`,prec:13,grado:'fer'};}
+  const dom1=N.getDay()==0?N:add(N,7-N.getDay());
+  const b={tiempo:'Navidad',sal:d<dom1?4:Math.floor(dias(d,dom1)/7)%4+1,tomo:1};
+  if(same(d,N))return{...b,cod:'NAV',nombre:'Natividad del Señor',prec:2,grado:'S'};
+  if(same(d,sagfam(Y)))return{...b,cod:'SAGFAM',nombre:'La Sagrada Familia: Jesús, María y José',prec:5,grado:'F'};
+  if(d.getMonth()==11)return{...b,cod:'D'+dd,nombre:`${dd} de diciembre · octava de Navidad`,prec:9,grado:'oct'};
+  if(dd==1)return{...b,cod:'E01',nombre:'Santa María, Madre de Dios',prec:3,grado:'S'};
+  if(same(d,E))return{...b,cod:'EPIF',nombre:'La Epifanía del Señor',prec:2,grado:'S'};
+  if(same(d,B))return{...b,cod:'BAUT',nombre:'El Bautismo del Señor',prec:5,grado:'F'};
+  if(wd==0)return{...b,cod:'NDOM2',nombre:'II Domingo después de Navidad',prec:6,grado:'dom'};
+  return{...b,cod:'E'+String(dd).padStart(2,'0'),nombre:`${dd} de enero · ${d<E?'antes':'después'} de la Epifanía`,prec:13,grado:'fer'};
+}
+
+function dia(d){
+  const t=temporal(d);if(t.fuera)return{...t,fecha:d};
+  let c=[];
+  for(const s of SANTOS){const [m,dd,g,nom,p,cm,cp]=s;let f=D0(d.getFullYear(),m-1,dd);
+    if(g=='S'&&f.getDay()==0&&!indulto)f=add(f,1);
+    if(same(f,d))c.push({grado:g,nombre:nom,pag:p,comun:cm,comunPag:cp,prec:(g=='S'&&d.getDay()==0)?1.9:(m==1&&dd==9?12:PREC[g])});}
+  if(c.some(x=>x.grado=='S'))c=c.filter(x=>x.grado=='S');
+  const best=c.reduce((a,x)=>!a||x.prec<a.prec?x:a,null);
+  let r={...t,fecha:d,opc:[],conm:[]};
+  if(best&&best.prec<t.prec&&best.grado!='m'){r={...r,santo:best,nombre:best.nombre,grado:best.grado,prec:best.prec,nombreT:t.nombre};c=c.filter(x=>x!==best)}
+  if(r.prec>8){const priv=t.grado=='oct'||t.cod.startsWith('DIC-');
+    for(const x of c)(priv?r.conm:r.opc).push(x);}
+  if(r.santo&&r.santo.grado=='S'&&d.getDay()==0&&t.tiempo=='Adviento')r.aviso='Coincide con domingo de Adviento: se celebra por el indulto habitual para España (comprobar cada año).';
+  if(r.santo&&r.santo.nombre.startsWith('Inmaculada')&&!same(d,D0(d.getFullYear(),11,8)))r.aviso='Trasladada desde el domingo 8 de diciembre.';
+  return r;
+}
+const tieneIV=c=>!c.fuera&&(c.grado=='S'||c.grado=='dom'||(c.grado=='F'&&c.prec==5&&c.fecha.getDay()==0));
+function visperas(d){const h=dia(d),m=dia(add(d,1));
+  if(tieneIV(m)&&!(['S','dom','F'].includes(h.grado)&&h.prec<=m.prec))return{tipo:'I',c:m};
+  return{tipo:h.fuera?'X':'II',c:h};}
+
+/* ---- composición de cada Hora ---- */
+const it=(rol,t,p,q,exacta=true)=>({rol,t,p,q,exacta});
+function sal(w,W,h,q,rol='verde'){const k=`${w}-${W}`,e=SAL_H[k]&&SAL_H[k][h];return it(rol,`Salterio · ${DN[DIAS.indexOf(W)]} de la semana ${ROM[w]}`,e||SAL[w][W],q,!!e)}
+function pt(c,h,q){const e=PT_H[c.cod]&&PT_H[c.cod][h];return it('roja',`Propio · ${c.nombreT||c.nombre}`,e||PT[c.cod],q,!!e)}
+function sto(c,q,h){const s=c.santo,f=c.fecha,k=String(f.getMonth()+1).padStart(2,'0')+String(f.getDate()).padStart(2,'0');
+  if(s.pag){const e=h&&SANTO_H[k]&&SANTO_H[k][h];return it('blanca',`Santos · ${s.nombre}`,e||s.pag,q,!!e)}
+  const ce=h&&COMUN_H[COMKEY[s.comunPag]]&&COMUN_H[COMKEY[s.comunPag]][h];return it('marron',`${s.comun} (no figura en el tomo)`,ce||s.comunPag,q,!!ce)}
+function cel(c,h,q){return c.santo?sto(c,q,h):pt(c,h,q)}
+function tc(c){const d=c.fecha;let p,t;
+  if(c.tiempo=='Adviento'){const x=d.getDate()>=17&&d.getMonth()==11;p=x?271:125;t=x?'desde el 17 de diciembre':'hasta el 16 de diciembre'}
+  else{const e=D0(d.getMonth()==0?d.getFullYear():d.getFullYear()+1,0,6);p=d<e?330:470;t=d<e?'hasta la Epifanía':'desde la Epifanía'}
+  return it('roja',`Propio · textos comunes ${t}`,p,'himno y elementos comunes',false)}
+const ord=(h,t,q)=>it('ordinario',t,ORD[h],q);
+function horas(d){
+  const c=dia(d),w=c.sal,W=DIAS[d.getDay()],g=c.grado,H={};
+  if(c.fuera){const v=visperas(d);return v.tipo=='I'?{VIS:visHora(v,c),COMP:[it('azul','Completas · después de las I Vísperas',COMP.DOM1,'del domingo')]}:{}}
+  const fiesta=g=='S'||g=='F',octF=c.santo&&c.tiempo=='Navidad'&&d.getMonth()==11&&c.santo.grado=='F';
+  H.INV=[ord('INV','Ordinario · Invitatorio','salmo 94 y salmos alternativos (pp. 556 ss.)'),
+    fiesta||g=='dom'?cel(c,'INV','antífona propia'):tc(c)];
+  if(fiesta)H.OL=[cel(c,'OL','todo el Oficio de lectura'),ord('TEDEUM','Te Deum','al final')];
+  else if(g=='oct')H.OL=[pt(c,'OL','todo del día, según sus rúbricas'),ord('TEDEUM','Te Deum','al final')];
+  else{H.OL=[tc(c),sal(w,W,'OL','salmodia'+(g=='dom'&&c.tiempo=='Adviento'?' (antífonas propias de Adviento en el salterio)':'')),pt(c,'OL','versículo, lecturas, responsorios y oración')];
+    if(g=='M')H.OL.push(sto(c,'segunda lectura, responsorio y oración del santo'));
+    if(g=='dom')H.OL.push(ord('TEDEUM','Te Deum','al final'));}
+  if(fiesta)H.LAU=[cel(c,'LAU','himno, antífonas, lectura, responsorio, Benedictus, preces y oración'),sal(1,'DOM','LAU','salmos y cántico del domingo I','amarilla')];
+  else if(g=='oct')H.LAU=[pt(c,'LAU','todo del día, según sus rúbricas')];
+  else{H.LAU=[tc(c),sal(w,W,'LAU','salmodia'),pt(c,'LAU','lectura breve, responsorio, Benedictus, preces y oración')];
+    if(g=='M')H.LAU.push(sto(c,'himno, antífona del Benedictus, preces y oración del santo'));}
+  if(g=='S')H.HI=[cel(c,'HI','antífonas, lecturas breves y oración'),d.getDay()==0?sal(1,'DOM','HI','salmos del domingo I'):it('verde','Salmodia complementaria',SCO.TER,`Tercia ${SCO.TER} · Sexta ${SCO.SEX} · Nona ${SCO.NON}`)];
+  else H.HI=[ord('HI','Ordinario · himnos de la Hora intermedia','pp. 571 ss.'),sal(w,W,'HI','salmodia del día'),cel(c,'HI',g=='F'?'antífona, lectura breve y oración':'antífona y lectura breve de Tercia, Sexta o Nona')];
+  const v=visperas(d);
+  if(v.tipo=='I')H.VIS=visHora(v,c);
+  else if(octF)H.VIS=[pt({...c,nombreT:null,nombre:`${d.getDate()} de diciembre (Vísperas de la octava)`,cod:'D'+d.getDate()},'VIS','las Vísperas son de la octava de Navidad')];
+  else if(fiesta)H.VIS=[cel(c,'VIS','II Vísperas: todo propio')];
+  else if(g=='oct')H.VIS=[pt(c,'VIS','todo del día, según sus rúbricas')];
+  else{H.VIS=[tc(c),sal(w,W,'VIS',g=='dom'?'II Vísperas: salmodia':'salmodia'),pt(c,'VIS','lectura breve, responsorio, Magníficat, preces y oración')];
+    if(g=='M')H.VIS.push(sto(c,'himno, antífona del Magníficat, preces y oración del santo'));}
+  const navOct=c.tiempo=='Navidad'&&(d.getMonth()==11||d.getDate()==1);
+  H.COMP=v.tipo=='I'?[it('azul','Completas · después de las I Vísperas',COMP.DOM1,'del domingo y solemnidades')]
+    :(g=='S'||g=='dom'||navOct||W=='SAB'||W=='DOM')?[it('azul','Completas · después de las II Vísperas',COMP.DOM2,navOct?'en la octava de Navidad, las del domingo':'del domingo y solemnidades')]
+    :[it('azul',`Completas del ${DN[d.getDay()]}`,COMP[W],'con su himno y la antífona final a la Virgen')];
+  const L=Object.values(H).flat();
+  if(!L.some(x=>x.rol=='amarilla'))L.forEach(x=>{if(x.rol=='ordinario'){x.rol='amarilla';x.ord=true}});
+  return H;
+}
+function visHora(v,c){const m=v.c,md=m.fecha,mw=DIAS[md.getDay()];
+  const l=[cel(m,'IVI',`I Vísperas de ${m.nombre}`)];
+  if(m.grado=='dom'){l.unshift(tc(m));l.splice(1,0,sal(m.sal,'DOM','IVI','I Vísperas del domingo: salmodia'+(m.tiempo=='Adviento'?' (antífonas propias de Adviento)':'')))}
+  return l;}
+
+/* ---- pintar ---- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HN={INV:'Invitatorio',OL:'Oficio de lectura',LL:'Laudes + lecturas del Oficio',LAU:'Laudes',HI:'Hora intermedia',VIS:'Vísperas',COMP:'Completas'};
+let cur=new Date();cur=D0(cur.getFullYear(),cur.getMonth(),cur.getDate());
+function horaActual(){const h=new Date().getHours();return h<10?'LAU':h<17?'HI':h<21?'VIS':'COMP'}
+function pinta(){
+  const d=cur,c=dia(d),H0=horas(d),hoy=same(d,new Date()),H={};
+  if(H0.LAU&&H0.OL){const lec=H0.OL.filter(x=>x.rol!='verde'&&x.rol!='ordinario'&&!x.t.includes('textos comunes')).map(x=>({...x,q:'lecturas del Oficio: '+x.q}));
+    H0.LL=[...H0.LAU,...lec];}
+  for(const k of Object.keys(HN))if(H0[k]&&cfg[k])H[k]=H0[k];
+  $('fecha').value=iso(d);
+  $('fechaTxt').textContent=`${DN[d.getDay()][0].toUpperCase()+DN[d.getDay()].slice(1)}, ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`;
+  $('top').className='top'+(c.tiempo=='Navidad'?' blanco':'');
+  $('titulo').textContent=c.nombre;
+  const GN={S:'Solemnidad',F:'Fiesta',M:'Memoria',m:'Memoria libre',dom:'Domingo',fer:'Feria',oct:'Octava de Navidad'};
+  $('chips').innerHTML=c.fuera?`<span class="chip">Tomo ${ROM[c.tomo]}</span>`:
+    [GN[c.grado],`Tiempo de ${c.tiempo}`,`Semana ${ROM[c.sal]} del salterio`,'Tomo I',c.nombreT?esc(c.nombreT):''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  const av=[c.aviso,c.opc&&c.opc.length?'Memoria libre posible: '+c.opc.map(x=>`${x.nombre} (${x.pag?'p. '+x.pag:esc(x.comun)+', p. '+x.comunPag})`).join('; '):'',
+    c.conm&&c.conm.length?'Puede hacerse la conmemoración de '+c.conm.map(x=>`${x.nombre} (p. ${x.pag})`).join('; ')+': tras la oración de Laudes y Vísperas, su antífona y oración; en el Oficio de lectura, su lectura hagiográfica.':'',
+    c.fuera?`Este día pertenece al tomo ${ROM[c.tomo]}, que aún no está cargado. ${Object.keys(H).length?'Esta tarde ya se usa el tomo I.':''}`:''].filter(Boolean);
+  $('aviso').innerHTML=av.map(esc).join('<br>');
+  const rol={};for(const k in H)for(const x of H[k]){(rol[x.rol]??=new Map()).set(x.p,x)}
+  $('cintas').innerHTML=Object.keys(ROL).filter(r=>rol[r]).map(r=>{const ps=[...rol[r].values()].sort((a,b)=>(a.t.includes('textos comunes')-b.t.includes('textos comunes'))||a.p-b.p).map(x=>x.p);
+    return`<div class="cinta" style="--c:${COL[r]}"><b>${r=='amarilla'&&[...rol[r].values()].every(x=>x.ord)?'Amarilla · Ordinario':ROL[r]}</b><span class="pg">p. ${ps.join(' · ')}</span><small>${esc([...rol[r].values()].map(x=>x.t.replace(/^[^·]*· /,'')).filter((v,i,a)=>a.indexOf(v)==i).slice(0,3).join(' / '))}</small></div>`}).join('')
+    ||'<div class="fuera">Sin páginas del tomo I para este día.</div>';
+  let ah=hoy?horaActual():'';if(ah=='LAU'&&!H.LAU&&H.LL)ah='LL';
+  $('horas').innerHTML=Object.keys(HN).filter(k=>H[k]).map(k=>`<details ${k==ah||(!ah&&(k=='LAU'||(k=='LL'&&!H.LAU)))?'open':''}><summary><span>${HN[k]}</span>${k==ah?'<span class="ahora">ahora</span>':''}</summary><ul>${
+    H[k].map(x=>`<li style="--c:${COL[x.rol]}"><i></i><span>${esc(x.t)}<span class="q">${esc(x.q)}</span></span><span class="p ${x.exacta?'':'aprox'}">p. ${x.p}</span></li>`).join('')}</ul></details>`).join('')
+    ||'<div class="fuera">'+(Object.keys(H0).length?'No has marcado ninguna Hora de este día en Configuración.':'Este día no está en el tomo I.')+'</div>';
+}
+$('prev').onclick=()=>{cur=add(cur,-1);pinta()};$('next').onclick=()=>{cur=add(cur,1);pinta()};
+$('hoy').onclick=()=>{const n=new Date();cur=D0(n.getFullYear(),n.getMonth(),n.getDate());pinta()};
+$('fecha').onchange=e=>{const [y,m,dd]=e.target.value.split('-').map(Number);if(y){cur=D0(y,m-1,dd);pinta()}};
+$('cfgHoras').innerHTML=OPC.map(([k,t,n])=>`<label><input type="checkbox" data-h="${k}"> <span>${t}${n?`<small>${n}</small>`:''}</span></label>`).join('');
+document.querySelectorAll('[data-h]').forEach(i=>{i.checked=!!cfg[i.dataset.h];i.onchange=()=>{cfg[i.dataset.h]=i.checked;
+  if(i.dataset.h=='LL'&&i.checked){cfg.LAU=false;cfg.OL=false;document.querySelector('[data-h=LAU]').checked=false;document.querySelector('[data-h=OL]').checked=false}
+  if((i.dataset.h=='LAU'||i.dataset.h=='OL')&&i.checked&&cfg.LL){cfg.LL=false;document.querySelector('[data-h=LL]').checked=false}
+  try{localStorage.setItem('lh-horas',JSON.stringify(cfg))}catch(e){}pinta()}});
+$('abrirConfig').onclick=()=>{$('config').classList.add('on');$('cerrarConfig').focus()};
+$('cerrarConfig').onclick=()=>$('config').classList.remove('on');
+$('config').onclick=e=>{if(e.target.id=='config')$('config').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('config').classList.remove('on')});
+$('indulto').checked=indulto;$('indulto').onchange=e=>{indulto=e.target.checked;try{localStorage.setItem('lh-indulto',indulto?'1':'0')}catch(x){}pinta()};
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.key=='ArrowLeft')$('prev').click();if(e.key=='ArrowRight')$('next').click()});
+pinta();
+window.__lh={dia,horas,visperas,D0};
+}
+</script>
+</body>
+</html>
